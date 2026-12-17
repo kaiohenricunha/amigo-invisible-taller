@@ -29,8 +29,8 @@ export default function CreateGroupForm() {
   if (state && "inviteToken" in state) {
     const origin = window.location.origin;
     return (
-      <section>
-        <h2>¡Grupo creado!</h2>
+      <section className="card">
+        <h2>🎉 ¡Grupo creado!</h2>
         <CopyLink label="Link de invitación: compartilo en Slack" url={`${origin}/unirse/${state.inviteToken}`} />
         <CopyLink
           label="Tu link de organizador: guardalo y no lo compartas"
@@ -42,30 +42,41 @@ export default function CreateGroupForm() {
 
   return (
     <form action={action}>
-      <label>
-        Nombre del grupo
-        <input name="name" required />
-      </label>
-      <label>
-        Presupuesto
-        <input name="budgetAmount" type="number" min="1" step="any" inputMode="decimal" required />
-      </label>
-      <label>
-        Moneda
-        <select name="currency" defaultValue="ARS">
-          <option>ARS</option>
-          <option>USD</option>
-          <option>BRL</option>
-        </select>
-      </label>
-      <label>
-        Fecha del intercambio
-        <input name="exchangeDate" type="date" required />
-      </label>
-      <label>
-        Tu nombre (organizador)
-        <input name="organizerName" required autoComplete="given-name" />
-      </label>
+      <section className="card">
+        <h2>🎄 El grupo</h2>
+        <label>
+          Nombre del grupo
+          <input name="name" required />
+        </label>
+        <label>
+          Fecha del intercambio
+          <input name="exchangeDate" type="date" required />
+        </label>
+      </section>
+      <section className="card">
+        <h2>💸 Presupuesto</h2>
+        <div className="row">
+          <label>
+            Monto
+            <input name="budgetAmount" type="number" min="1" step="any" inputMode="decimal" required />
+          </label>
+          <label>
+            Moneda
+            <select name="currency" defaultValue="ARS">
+              <option>ARS</option>
+              <option>USD</option>
+              <option>BRL</option>
+            </select>
+          </label>
+        </div>
+      </section>
+      <section className="card">
+        <h2>🎅 Vos</h2>
+        <label>
+          Tu nombre (organizador)
+          <input name="organizerName" required autoComplete="given-name" />
+        </label>
+      </section>
       {state && "error" in state && <p className="error">{state.error}</p>}
       <button type="submit" disabled={pending}>
         {pending ? "Creando..." : "Crear grupo"}

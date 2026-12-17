@@ -9,26 +9,33 @@ export default async function OrganizarPage({ params }: { params: Promise<{ toke
 
   return (
     <main>
-      <h1>{group.name}</h1>
-      <p>Organiza: {group.organizerName}</p>
-      <h2>Se sumaron {group.names.length}</h2>
-      <ul className="names">
-        {group.names.map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
-      {group.drawn ? (
-        <p>¡Sorteo hecho! Cada uno ve a quién le regala en su link personal.</p>
-      ) : (
-        <>
-          <p>
-            {group.names.length < MIN_PARTICIPANTS
-              ? `Hacen falta al menos ${MIN_PARTICIPANTS} personas para sortear.`
-              : "Cuando estén todos, sorteá. El sorteo es uno solo y no se puede rehacer."}
-          </p>
-          <DrawButton adminToken={token} enabled={group.names.length >= MIN_PARTICIPANTS} />
-        </>
-      )}
+      <div>
+        <h1>{group.name}</h1>
+        <p className="muted">Organiza: {group.organizerName}</p>
+      </div>
+      <section className="card">
+        <h2>Se sumaron {group.names.length}</h2>
+        <ul className="names">
+          {group.names.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      </section>
+      <section className="card">
+        <h2>🎲 Sorteo</h2>
+        {group.drawn ? (
+          <p>¡Sorteo hecho! Cada uno ve a quién le regala en su link personal.</p>
+        ) : (
+          <>
+            <p>
+              {group.names.length < MIN_PARTICIPANTS
+                ? `Hacen falta al menos ${MIN_PARTICIPANTS} personas para sortear.`
+                : "Cuando estén todos, sorteá. El sorteo es uno solo y no se puede rehacer."}
+            </p>
+            <DrawButton adminToken={token} enabled={group.names.length >= MIN_PARTICIPANTS} />
+          </>
+        )}
+      </section>
     </main>
   );
 }

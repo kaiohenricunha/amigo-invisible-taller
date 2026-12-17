@@ -5,27 +5,38 @@ import type { GiftIdea } from "@/lib/ideas";
 import { ideasAction } from "./actions";
 
 const COLORS = ["#c8102e", "#f2c14e", "#f6ecd9", "#2e8b57"];
+// Stored ideas have no emoji, so the cards pick one by position.
+const EMOJIS = ["🎁", "✨", "🎄", "🧉", "⭐"];
 
+// Pieces burst out from the centre of the screen (hidden under prefers-reduced-motion).
 function Confetti() {
   const [pieces] = useState(() =>
-    Array.from({ length: 60 }, (_, i) => ({
-      left: Math.random() * 100,
-      delay: Math.random() * 0.8,
-      duration: 2 + Math.random() * 1.5,
-      color: COLORS[i % COLORS.length],
-    })),
+    Array.from({ length: 80 }, (_, i) => {
+      const angle = Math.random() * 2 * Math.PI;
+      const dist = 120 + Math.random() * 260;
+      return {
+        x: Math.cos(angle) * dist,
+        y: Math.sin(angle) * dist + 120,
+        r: Math.random() * 1080 - 540,
+        delay: Math.random() * 0.15,
+        color: COLORS[i % COLORS.length],
+      };
+    }),
   );
   return (
     <div className="confetti" aria-hidden>
       {pieces.map((p, i) => (
         <span
           key={i}
-          style={{
-            left: `${p.left}%`,
-            background: p.color,
-            animationDelay: `${p.delay}s`,
-            animationDuration: `${p.duration}s`,
-          }}
+          style={
+            {
+              background: p.color,
+              animationDelay: `${p.delay}s`,
+              "--x": `${p.x}px`,
+              "--y": `${p.y}px`,
+              "--r": `${p.r}deg`,
+            } as React.CSSProperties
+          }
         />
       ))}
     </div>
@@ -44,8 +55,11 @@ function Ideas({ token, cached }: { token: string; cached: GiftIdea[] | null }) 
         <ol className="ideas">
           {ideas.map((it, i) => (
             <li key={i}>
+              <span className="emoji" aria-hidden>
+                {EMOJIS[i % EMOJIS.length]}
+              </span>
               <strong>{it.idea}</strong>
-              <span>{it.line}</span>
+              <em>{it.line}</em>
             </li>
           ))}
         </ol>
@@ -87,10 +101,21 @@ export default function Reveal({
   ideas: GiftIdea[] | null;
 }) {
   const [open, setOpen] = useState(false);
+  const [opening, setOpening] = useState(false);
 
   if (!open) {
     return (
-      <button type="button" className="gift" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className={opening ? "gift opening" : "gift"}
+        disabled={opening}
+        onClick={() => {
+          // With reduced motion the box opens at once; otherwise the opening animation plays first.
+          if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setOpen(true);
+          setOpening(true);
+          setTimeout(() => setOpen(true), 550);
+        }}
+      >
         <span className="gift-icon">🎁</span>
         Tocá para descubrir a quién le regalás
       </button>

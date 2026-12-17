@@ -26,7 +26,7 @@ export default async function YoPage({ params }: { params: Promise<{ token: stri
           ideas={me.gift_ideas}
         />
       ) : (
-        <p>
+        <p className="card">
           Cuando el organizador haga el sorteo, acá vas a ver a quién le regalás. Guardá este link (también queda
           guardado en este navegador).
         </p>
