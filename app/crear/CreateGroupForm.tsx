@@ -62,6 +62,10 @@ export default function CreateGroupForm() {
         Fecha del intercambio
         <input name="exchangeDate" type="date" required />
       </label>
+      <label>
+        Tu nombre (organizador)
+        <input name="organizerName" required autoComplete="given-name" />
+      </label>
       {state && "error" in state && <p className="error">{state.error}</p>}
       <button type="submit" disabled={pending}>
         {pending ? "Creando..." : "Crear grupo"}

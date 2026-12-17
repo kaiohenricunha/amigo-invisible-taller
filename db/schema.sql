@@ -27,3 +27,5 @@ CREATE TABLE IF NOT EXISTS matches (
   UNIQUE (group_id, receiver_id),
   CHECK (giver_id <> receiver_id)
 );
+
+ALTER TABLE groups ADD COLUMN IF NOT EXISTS organizer_name text NOT NULL DEFAULT '';

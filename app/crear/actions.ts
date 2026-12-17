@@ -13,6 +13,7 @@ export async function createGroupAction(_prev: CreateState, form: FormData): Pro
     budgetAmount: Number(form.get("budgetAmount")),
     currency: String(form.get("currency") ?? ""),
     exchangeDate: String(form.get("exchangeDate") ?? ""),
+    organizerName: String(form.get("organizerName") ?? ""),
   };
   const error = validateGroup(group);
   if (error) return { error };
