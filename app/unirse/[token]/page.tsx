@@ -12,15 +12,18 @@ export default async function UnirsePage({ params }: { params: Promise<{ token: 
 
   return (
     <main>
-      <h1>{group.name}</h1>
+      <div>
+        <h1>{group.name}</h1>
+        <p className="muted">{t.joinIntro}</p>
+      </div>
       <MyLink inviteToken={token} />
       {group.drawn_at ? (
-        <p>{t.joinClosed}</p>
+        <section className="card">
+          <h2>{t.joinClosedHeading}</h2>
+          <p>{t.joinClosed}</p>
+        </section>
       ) : (
-        <>
-          <p>{t.joinIntro}</p>
-          <JoinForm inviteToken={token} />
-        </>
+        <JoinForm inviteToken={token} />
       )}
     </main>
   );
