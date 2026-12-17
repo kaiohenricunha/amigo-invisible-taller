@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { query } from "./db";
+import type { MessageKey } from "./i18n";
 
 export const CURRENCIES = ["ARS", "USD", "BRL"] as const;
 
@@ -15,12 +16,12 @@ export function newToken() {
   return randomBytes(24).toString("base64url");
 }
 
-export function validateGroup(g: NewGroup): string | null {
-  if (!g.name.trim()) return "Poné un nombre para el grupo.";
-  if (!(g.budgetAmount > 0)) return "El presupuesto tiene que ser mayor a 0.";
-  if (!CURRENCIES.includes(g.currency as (typeof CURRENCIES)[number])) return "Elegí una moneda válida.";
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(g.exchangeDate)) return "Elegí la fecha del intercambio.";
-  if (!g.organizerName.trim()) return "Poné tu nombre como organizador.";
+export function validateGroup(g: NewGroup): MessageKey | null {
+  if (!g.name.trim()) return "errNameRequired";
+  if (!(g.budgetAmount > 0)) return "errBudget";
+  if (!CURRENCIES.includes(g.currency as (typeof CURRENCIES)[number])) return "errCurrency";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(g.exchangeDate)) return "errDate";
+  if (!g.organizerName.trim()) return "errOrganizer";
   return null;
 }
 

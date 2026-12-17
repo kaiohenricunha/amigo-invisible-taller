@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { fill, intlLocale } from "@/lib/i18n";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { getParticipant } from "@/lib/participants";
 import Reveal from "./Reveal";
 import SaveToken from "./SaveToken";
@@ -8,15 +10,21 @@ export default async function YoPage({ params }: { params: Promise<{ token: stri
   const me = await getParticipant(token);
   if (!me) notFound();
 
-  const budget = new Intl.NumberFormat("es-AR", { style: "currency", currency: me.currency }).format(
+  const t = await getDict();
+  const intl = intlLocale[await getLocale()];
+  const budget = new Intl.NumberFormat(intl, { style: "currency", currency: me.currency }).format(
     Number(me.budget_amount),
+  );
+  const date = new Intl.DateTimeFormat(intl, { dateStyle: "full", timeZone: "UTC" }).format(
+    new Date(`${me.exchange_date}T00:00:00Z`),
   );
 
   return (
     <main>
       <SaveToken inviteToken={me.invite_token} token={token} />
-      <h1>¡Hola, {me.name}!</h1>
-      <p>Estás en {me.group_name}.</p>
+      <h1>{fill(t.meHello, { name: me.name })}</h1>
+      <p>{fill(t.meGroup, { group: me.group_name })}</p>
+      <p className="muted">{fill(t.meDate, { date })}</p>
       {me.receiver_name ? (
         <Reveal
           token={token}
@@ -26,10 +34,7 @@ export default async function YoPage({ params }: { params: Promise<{ token: stri
           ideas={me.gift_ideas}
         />
       ) : (
-        <p className="card">
-          Cuando el organizador haga el sorteo, acá vas a ver a quién le regalás. Guardá este link (también queda
-          guardado en este navegador).
-        </p>
+        <p className="card">{t.meWaiting}</p>
       )}
     </main>
   );

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { getDict } from "@/lib/i18n/server";
 
-export default function Home() {
+export default async function Home() {
+  const t = await getDict();
   return (
     <main className="hero">
       <div className="snow far" aria-hidden />
@@ -12,13 +14,13 @@ export default function Home() {
         <span>✨</span>
         <span>⭐</span>
       </div>
-      <h1>Amigo invisible</h1>
-      <p className="tagline">Armá el amigo invisible de tu equipo en 1 minuto. Sin registro, sin vueltas, con mucha onda.</p>
+      <h1>{t.homeTitle}</h1>
+      <p className="tagline">{t.homeTagline}</p>
       <Link className="button" href="/crear">
-        Crear grupo
+        {t.homeCreate}
       </Link>
       <Link className="button secondary" href="/demo">
-        Ver demo
+        {t.homeDemo}
       </Link>
     </main>
   );

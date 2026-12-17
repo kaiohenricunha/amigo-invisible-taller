@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useDict } from "@/lib/i18n/client";
 import type { GiftIdea } from "@/lib/ideas";
 import { ideasAction } from "./actions";
 
@@ -44,6 +45,7 @@ function Confetti() {
 }
 
 function Ideas({ token, cached }: { token: string; cached: GiftIdea[] | null }) {
+  const t = useDict();
   const [ideas, setIdeas] = useState(cached);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
@@ -51,7 +53,7 @@ function Ideas({ token, cached }: { token: string; cached: GiftIdea[] | null }) 
   if (ideas) {
     return (
       <>
-        <h3>Ideas de regalo</h3>
+        <h3>{t.ideasHeading}</h3>
         <ol className="ideas">
           {ideas.map((it, i) => (
             <li key={i}>
@@ -80,7 +82,7 @@ function Ideas({ token, cached }: { token: string; cached: GiftIdea[] | null }) 
           })
         }
       >
-        {pending ? "Pensando ideas…" : "✨ Ideas de regalo con IA"}
+        {pending ? t.ideasPending : t.ideasButton}
       </button>
       {error && <p className="error">{error}</p>}
     </>
@@ -100,6 +102,7 @@ export default function Reveal({
   budget: string;
   ideas: GiftIdea[] | null;
 }) {
+  const t = useDict();
   const [open, setOpen] = useState(false);
   const [opening, setOpening] = useState(false);
 
@@ -117,7 +120,7 @@ export default function Reveal({
         }}
       >
         <span className="gift-icon">🎁</span>
-        Tocá para descubrir a quién le regalás
+        {t.revealTap}
       </button>
     );
   }
@@ -125,16 +128,16 @@ export default function Reveal({
   return (
     <section className="reveal">
       <Confetti />
-      <p>Te tocó:</p>
+      <p>{t.revealYouGot}</p>
       <h2 className="receiver">{receiver}</h2>
-      <h3>Su lista de deseos</h3>
+      <h3>{t.revealWishlist}</h3>
       <ul>
         {wishlist.map((w, i) => (
           <li key={i}>{w}</li>
         ))}
       </ul>
       <p>
-        Presupuesto: <strong>{budget}</strong>
+        {t.revealBudget} <strong>{budget}</strong>
       </p>
       <Ideas token={token} cached={ideas} />
     </section>

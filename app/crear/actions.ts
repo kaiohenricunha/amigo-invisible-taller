@@ -1,6 +1,7 @@
 "use server";
 
 import { createGroup, validateGroup } from "@/lib/groups";
+import { getDict } from "@/lib/i18n/server";
 
 export type CreateState =
   | { error: string }
@@ -16,6 +17,6 @@ export async function createGroupAction(_prev: CreateState, form: FormData): Pro
     organizerName: String(form.get("organizerName") ?? ""),
   };
   const error = validateGroup(group);
-  if (error) return { error };
+  if (error) return { error: (await getDict())[error] };
   return createGroup(group);
 }

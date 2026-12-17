@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og";
+import { es } from "@/lib/i18n/es";
 
-// Shared by every route (invite links included): one festive card, rendered at build time.
-export const alt = "Amigo invisible: sumate al sorteo de tu equipo";
+// Shared by every route (invite links included): one festive card, rendered at build time
+// in the default language (link-preview crawlers send no language cookie).
+export const alt = es.ogAlt;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -27,8 +29,8 @@ export default function Image() {
           <div style={{ position: "absolute", left: 0, top: 70, width: 220, height: 40, background: "#f2c14e" }} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 640 }}>
-          <div style={{ fontSize: 88, fontWeight: 700, color: "#f2c14e" }}>Amigo invisible</div>
-          <div style={{ fontSize: 40 }}>Te invitaron al sorteo. Sumate en un toque, sin registro.</div>
+          <div style={{ fontSize: 88, fontWeight: 700, color: "#f2c14e" }}>{es.homeTitle}</div>
+          <div style={{ fontSize: 40 }}>{es.ogText}</div>
         </div>
       </div>
     ),

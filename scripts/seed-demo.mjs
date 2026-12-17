@@ -1,9 +1,8 @@
-// Seeds the /demo group: 8 fictional people, already drawn, gift ideas pre-generated.
-// Re-running replaces the demo group.
+// Seeds the /demo groups, one per language: 8 fictional people, already drawn, gift ideas pre-generated.
+// Re-running replaces the demo groups.
 import { randomBytes } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 
-const DEMO_INVITE = "demo-taller"; // must match app/demo/page.tsx
 const token = () => randomBytes(24).toString("base64url");
 
 // Each person gives to the next one (the last gives to the first).
@@ -107,33 +106,141 @@ const people = [
   },
 ];
 
+// The same people in English, for the English demo group.
+const peopleEn = [
+  {
+    name: "Valen",
+    wishlist: ["Noise-cancelling headphones", "A sci-fi novel", "Desk plants"],
+    dislikes: "Mugs with slogans",
+    ideas: [
+      ["A pothos in a ceramic pot", "Easy to care for, like a Friday deploy... well, almost."],
+      ["\"Project Hail Mary\" by Andy Weir", "Space travel without leaving the couch."],
+      ["Premium foam earplugs", "Noise cancelling, budget edition."],
+      ["A mini succulent kit", "Three tiny plants that survive even the dailies."],
+      ["A rocket-shaped metal bookmark", "No more folded page corners. That's a crime."],
+    ],
+  },
+  {
+    name: "Nico",
+    wishlist: ["Organic loose-leaf tea", "A handmade tea cup", "Laptop stickers"],
+    dislikes: "Dark chocolate",
+    ideas: [
+      ["A handmade ceramic tea cup", "Every sip feels like a long weekend."],
+      ["A tin of organic loose-leaf tea", "So Monday's tea isn't just a chore."],
+      ["A pack of coding stickers", "The laptop deserves a personality too."],
+      ["A pair of tea and sugar tins", "Tidy, like a repo with a good README."],
+      ["A 1-liter thermos", "Hot water all day, no trips to the kitchen."],
+    ],
+  },
+  {
+    name: "Flor",
+    wishlist: ["Dotted notebook", "Colored pens", "Scented candles"],
+    dislikes: "Perfume",
+    ideas: [
+      ["A hardcover A5 dotted notebook", "A proper home for all those wireframes."],
+      ["A set of 10 colored gel pens", "One color per stakeholder, not one more."],
+      ["A vanilla soy candle", "Smells great, zero perfume: we read your list."],
+      ["A washi tape set", "Decorating the bullet journal counts as productivity."],
+      ["A wooden pen holder", "Because pens don't tidy themselves."],
+    ],
+  },
+  {
+    name: "Tomi",
+    wishlist: ["A mechanical keyboard", "Specialty coffee", "Fun socks"],
+    dislikes: "One-size-fits-all clothes",
+    ideas: [
+      ["250 g of specialty coffee beans", "Official fuel for closing tickets."],
+      ["Three pairs of patterned socks", "The only fun part of 9 a.m. meetings."],
+      ["A set of colorful keycaps", "The whole keyboard didn't fit, but it's a start."],
+      ["A small French press", "Specialty coffee deserves the royal treatment."],
+      ["A large mousepad", "So the new keyboard has a home when it shows up."],
+    ],
+  },
+  {
+    name: "Juli",
+    wishlist: ["A board game", "1000-piece puzzle", "Malbec wine"],
+    dislikes: "Plastic stuff",
+    ideas: [
+      ["A Malbec from Mendoza", "For a toast when the sprint finally closes."],
+      ["A 1000-piece antique map puzzle", "Harder than the legacy code, but prettier."],
+      ["A quick card game for 2 to 6 players", "Perfect for after work: short rules, long fights."],
+      ["A wood and metal corkscrew", "Zero plastic, all class."],
+      ["A wooden cheese board", "Because Malbec gets lonely on its own."],
+    ],
+  },
+  {
+    name: "Mati",
+    wishlist: ["A soccer ball", "Insulated water bottle", "A cap"],
+    dislikes: "Gadgets that need charging",
+    ideas: [
+      ["A size 5 soccer ball", "For the Thursday pickup game, no excuses."],
+      ["A steel insulated bottle", "Cold water the whole match, no USB required."],
+      ["A plain cotton cap", "For the sun, or for hiding bed hair at the daily."],
+      ["A hand pump with a needle", "A flat ball is a bug in production."],
+      ["Terry cloth wristbands", "Retro style, zero battery, full swagger."],
+    ],
+  },
+  {
+    name: "Sofi",
+    wishlist: ["Books by Cortázar", "Bookmarks", "Loose-leaf tea"],
+    dislikes: "Caramel spreads",
+    ideas: [
+      ["\"Cronopios and Famas\"", "For laughing out loud on the bus."],
+      ["A tin of berry loose-leaf tea", "Warm, tasty and caramel-free (we respect it, we don't get it)."],
+      ["A set of leather bookmarks", "Never lose your page again."],
+      ["A steel tea infuser", "Bye tea bags, hello loose leaf in style."],
+      ["A pocket edition of \"Hopscotch\"", "Read it in any order, like PRs."],
+    ],
+  },
+  {
+    name: "Lucas",
+    wishlist: ["A succulent", "Craft beer", "A Rubik's cube"],
+    dislikes: "Ties",
+    ideas: [
+      ["A succulent in a clay pot", "Needs less attention than a microservice."],
+      ["A 4-pack of craft beers", "IPA, APA, stout and a surprise: Friday tasting."],
+      ["A 3x3 speed cube", "Something to solve while it compiles."],
+      ["A thick glass beer mug", "Craft beer doesn't come from the can, please."],
+      ["A 3x3 mirror cube", "The Rubik's cube, final-boss difficulty."],
+    ],
+  },
+];
+
+const groups = [
+  { invite: "demo-taller", name: "Taller — Fin de año", people },
+  { invite: "demo-taller-en", name: "Taller — Year-end party", people: peopleEn },
+];
+
 const sql = neon(process.env.DATABASE_URL);
 
-await sql.query("DELETE FROM groups WHERE invite_token = $1", [DEMO_INVITE]);
-const [group] = await sql.query(
-  `INSERT INTO groups (name, budget_amount, currency, exchange_date, invite_token, admin_token, organizer_name, drawn_at)
-   VALUES ('Taller — Fin de año', 30000, 'ARS', '2026-12-23', $1, $2, 'Valen', now())
-   RETURNING id`,
-  [DEMO_INVITE, token()],
-);
-
-const ids = [];
-for (let i = 0; i < people.length; i++) {
-  const p = people[i];
-  const receiver = people[(i + 1) % people.length];
-  const ideas = receiver.ideas.map(([idea, line]) => ({ idea, line }));
-  const [row] = await sql.query(
-    `INSERT INTO participants (group_id, name, wishlist, dislikes, token, gift_ideas)
-     VALUES ($1, $2, $3, $4, $5, $6::text::jsonb) RETURNING id`,
-    [group.id, p.name, p.wishlist.join("\n"), p.dislikes, token(), JSON.stringify(ideas)],
+// The invite tokens must match DEMO_INVITES in app/demo/page.tsx.
+for (const { invite, name, people } of groups) {
+  await sql.query("DELETE FROM groups WHERE invite_token = $1", [invite]);
+  const [group] = await sql.query(
+    `INSERT INTO groups (name, budget_amount, currency, exchange_date, invite_token, admin_token, organizer_name, drawn_at)
+     VALUES ($3, 30000, 'ARS', '2026-12-23', $1, $2, 'Valen', now())
+     RETURNING id`,
+    [invite, token(), name],
   );
-  ids.push(row.id);
-}
-for (let i = 0; i < ids.length; i++) {
-  await sql.query("INSERT INTO matches (group_id, giver_id, receiver_id) VALUES ($1, $2, $3)", [
-    group.id,
-    ids[i],
-    ids[(i + 1) % ids.length],
-  ]);
+
+  const ids = [];
+  for (let i = 0; i < people.length; i++) {
+    const p = people[i];
+    const receiver = people[(i + 1) % people.length];
+    const ideas = receiver.ideas.map(([idea, line]) => ({ idea, line }));
+    const [row] = await sql.query(
+      `INSERT INTO participants (group_id, name, wishlist, dislikes, token, gift_ideas)
+       VALUES ($1, $2, $3, $4, $5, $6::text::jsonb) RETURNING id`,
+      [group.id, p.name, p.wishlist.join("\n"), p.dislikes, token(), JSON.stringify(ideas)],
+    );
+    ids.push(row.id);
+  }
+  for (let i = 0; i < ids.length; i++) {
+    await sql.query("INSERT INTO matches (group_id, giver_id, receiver_id) VALUES ($1, $2, $3)", [
+      group.id,
+      ids[i],
+      ids[(i + 1) % ids.length],
+    ]);
+  }
 }
 console.log("Demo ready at /demo");

@@ -1,4 +1,6 @@
 import { notFound } from "next/navigation";
+import { fill } from "@/lib/i18n";
+import { getDict } from "@/lib/i18n/server";
 import { getOrganizerView, MIN_PARTICIPANTS } from "@/lib/participants";
 import DrawButton from "./DrawButton";
 
@@ -6,15 +8,16 @@ export default async function OrganizarPage({ params }: { params: Promise<{ toke
   const { token } = await params;
   const group = await getOrganizerView(token);
   if (!group) notFound();
+  const t = await getDict();
 
   return (
     <main>
       <div>
         <h1>{group.name}</h1>
-        <p className="muted">Organiza: {group.organizerName}</p>
+        <p className="muted">{fill(t.orgBy, { name: group.organizerName })}</p>
       </div>
       <section className="card">
-        <h2>Se sumaron {group.names.length}</h2>
+        <h2>{fill(t.orgJoined, { n: group.names.length })}</h2>
         <ul className="names">
           {group.names.map((n) => (
             <li key={n}>{n}</li>
@@ -22,15 +25,15 @@ export default async function OrganizarPage({ params }: { params: Promise<{ toke
         </ul>
       </section>
       <section className="card">
-        <h2>🎲 Sorteo</h2>
+        <h2>{t.orgDrawHeading}</h2>
         {group.drawn ? (
-          <p>¡Sorteo hecho! Cada uno ve a quién le regala en su link personal.</p>
+          <p>{t.orgDrawn}</p>
         ) : (
           <>
             <p>
               {group.names.length < MIN_PARTICIPANTS
-                ? `Hacen falta al menos ${MIN_PARTICIPANTS} personas para sortear.`
-                : "Cuando estén todos, sorteá. El sorteo es uno solo y no se puede rehacer."}
+                ? fill(t.errTooFew, { n: MIN_PARTICIPANTS })
+                : t.orgReady}
             </p>
             <DrawButton adminToken={token} enabled={group.names.length >= MIN_PARTICIPANTS} />
           </>

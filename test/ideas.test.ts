@@ -34,17 +34,25 @@ it("generates ideas only after the draw, from the recipient's lists, and caches 
     tokens.push(res.token);
   }
 
-  expect(await getGiftIdeas(tokens[0])).toBeUndefined();
+  expect(await getGiftIdeas(tokens[0], "es")).toBeUndefined();
   expect(await runDraw(adminToken)).toBeNull();
 
-  expect(await getGiftIdeas(tokens[0])).toEqual(ideas);
+  expect(await getGiftIdeas(tokens[0], "es")).toEqual(ideas);
   const receiver = (await getParticipant(tokens[0])).receiver_name;
   const prompt = generateText.mock.calls[0][0].prompt;
   expect(prompt).toContain(`libro de ${receiver}`);
   expect(prompt).toContain(`odia ${receiver}`);
   expect(prompt).toContain("15000 ARS");
+  expect(prompt).toContain("rioplatense");
 
-  expect(await getGiftIdeas(tokens[0])).toEqual(ideas);
+  // Cached ideas stay as they were made, even when the giver now reads in English.
+  expect(await getGiftIdeas(tokens[0], "en")).toEqual(ideas);
   expect((await getParticipant(tokens[0])).gift_ideas).toEqual(ideas);
   expect(generateText).toHaveBeenCalledTimes(1);
+
+  // Another giver reading in English gets ideas generated from an English prompt.
+  await getGiftIdeas(tokens[1], "en");
+  expect(generateText).toHaveBeenCalledTimes(2);
+  expect(generateText.mock.calls[1][0].prompt).toContain("short, funny line in English");
+  expect(generateText.mock.calls[1][0].prompt).toContain("15000 ARS");
 });

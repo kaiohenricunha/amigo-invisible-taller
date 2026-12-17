@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { es } from "@/lib/i18n/es";
 
 const db = new PGlite();
 vi.mock("@/lib/db", () => ({
   query: async (text: string, params: unknown[] = []) => (await db.query(text, params)).rows,
 }));
+vi.mock("@/lib/i18n/server", () => ({ getDict: async () => es }));
 
 const { createGroupAction } = await import("@/app/crear/actions");
 
@@ -47,15 +49,15 @@ describe("createGroupAction", () => {
   });
 
   it.each([
-    [{ name: "  " }, "nombre"],
-    [{ budgetAmount: "0" }, "presupuesto"],
-    [{ currency: "EUR" }, "moneda"],
-    [{ exchangeDate: "" }, "fecha"],
-    [{ organizerName: "  " }, "organizador"],
-  ])("rejects invalid input %o without storing", async (override, word) => {
+    [{ name: "  " }, es.errNameRequired],
+    [{ budgetAmount: "0" }, es.errBudget],
+    [{ currency: "EUR" }, es.errCurrency],
+    [{ exchangeDate: "" }, es.errDate],
+    [{ organizerName: "  " }, es.errOrganizer],
+  ])("rejects invalid input %o without storing", async (override, message) => {
     const before = (await db.query("SELECT 1 FROM groups")).rows.length;
     const state = await createGroupAction(null, form({ ...valid, ...override }));
-    expect(state && "error" in state && state.error).toMatch(word);
+    expect(state && "error" in state && state.error).toBe(message);
     expect((await db.query("SELECT 1 FROM groups")).rows.length).toBe(before);
   });
 });

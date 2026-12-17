@@ -1,6 +1,7 @@
 import { query } from "./db";
 import { derangement } from "./draw";
 import { newToken } from "./groups";
+import type { MessageKey } from "./i18n";
 import type { GiftIdea } from "./ideas";
 
 export const MIN_PARTICIPANTS = 3;
@@ -18,18 +19,18 @@ export async function getInvite(inviteToken: string) {
 export async function joinGroup(
   inviteToken: string,
   p: NewParticipant,
-): Promise<{ error: string } | { token: string }> {
+): Promise<{ error: MessageKey } | { token: string }> {
   const name = p.name.trim();
   const wishlist = p.wishlist.map((w) => w.trim()).filter(Boolean).slice(0, 3);
-  if (!name) return { error: "Poné tu nombre." };
-  if (!wishlist.length) return { error: "Escribí al menos un deseo." };
+  if (!name) return { error: "errYourName" };
+  if (!wishlist.length) return { error: "errWish" };
 
   const [group] = await query<{ id: string; drawn_at: string | null }>(
     "SELECT id, drawn_at FROM groups WHERE invite_token = $1",
     [inviteToken],
   );
-  if (!group) return { error: "Este link de invitación no existe." };
-  if (group.drawn_at) return { error: "El sorteo ya se hizo: ya no te podés sumar." };
+  if (!group) return { error: "errInvite" };
+  if (group.drawn_at) return { error: "errJoinClosed" };
 
   const token = newToken();
   const rows = await query(
@@ -40,7 +41,7 @@ export async function joinGroup(
      RETURNING token`,
     [group.id, name, wishlist.join("\n"), p.dislikes.trim(), token],
   );
-  if (!rows.length) return { error: `Ya hay alguien llamado "${name}" en el grupo. Probá con tu apellido.` };
+  if (!rows.length) return { error: "errDuplicate" };
   return { token };
 }
 
@@ -54,9 +55,10 @@ export async function getParticipant(token: string) {
     drawn_at: string | null;
     receiver_name: string | null;
     receiver_wishlist: string | null;
+    exchange_date: string;
     gift_ideas: GiftIdea[] | null;
   }>(
-    `SELECT p.name, p.gift_ideas, g.name AS group_name, g.budget_amount, g.currency, g.invite_token, g.drawn_at,
+    `SELECT p.name, p.gift_ideas, g.name AS group_name, g.exchange_date::text AS exchange_date, g.budget_amount, g.currency, g.invite_token, g.drawn_at,
             r.name AS receiver_name, r.wishlist AS receiver_wishlist
      FROM participants p
      JOIN groups g ON g.id = p.group_id
@@ -82,18 +84,18 @@ export async function getOrganizerView(adminToken: string) {
 
 // The draw is stored once: drawn_at and all matches are written in a single statement,
 // and only if the group is not drawn yet and nobody joined since we read the participants.
-export async function runDraw(adminToken: string): Promise<{ error: string } | null> {
+export async function runDraw(adminToken: string): Promise<{ error: MessageKey } | null> {
   const [group] = await query<{ id: string; drawn_at: string | null }>(
     "SELECT id, drawn_at FROM groups WHERE admin_token = $1",
     [adminToken],
   );
-  if (!group) return { error: "Este link de organizador no existe." };
-  if (group.drawn_at) return { error: "El sorteo ya se hizo." };
+  if (!group) return { error: "errAdmin" };
+  if (group.drawn_at) return { error: "errAlreadyDrawn" };
 
   const ids = (await query<{ id: string }>("SELECT id FROM participants WHERE group_id = $1", [group.id])).map(
     (r) => r.id,
   );
-  if (ids.length < MIN_PARTICIPANTS) return { error: `Hacen falta al menos ${MIN_PARTICIPANTS} personas para sortear.` };
+  if (ids.length < MIN_PARTICIPANTS) return { error: "errTooFew" };
 
   const receivers = derangement(ids.length).map((i) => ids[i]);
   const rows = await query(
@@ -108,6 +110,6 @@ export async function runDraw(adminToken: string): Promise<{ error: string } | n
      RETURNING giver_id`,
     [group.id, ids, receivers, ids.length],
   );
-  if (!rows.length) return { error: "Algo cambió mientras sorteabas. Recargá la página y probá de nuevo." };
+  if (!rows.length) return { error: "errChanged" };
   return null;
 }

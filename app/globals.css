@@ -70,3 +70,8 @@ legend { margin-bottom: 8px; font-weight: 600; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .confetti { display: none; }
 }
+
+/* Language switch */
+.lang { display: flex; justify-content: flex-end; gap: 6px; max-width: 480px; margin: 0 auto; padding: 12px 20px 0; }
+.lang button { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: 10px; background: transparent; border: 1px solid rgba(242, 193, 78, 0.5); color: #f2c14e; box-shadow: none; }
+.lang button[aria-pressed="true"] { background: #f2c14e; color: #2a0a12; }

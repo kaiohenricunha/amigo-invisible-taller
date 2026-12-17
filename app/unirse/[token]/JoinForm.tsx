@@ -1,31 +1,34 @@
 "use client";
 
 import { useActionState } from "react";
+import { fill } from "@/lib/i18n";
+import { useDict } from "@/lib/i18n/client";
 import { joinAction, type JoinState } from "./actions";
 
 export default function JoinForm({ inviteToken }: { inviteToken: string }) {
+  const t = useDict();
   const [state, action, pending] = useActionState<JoinState, FormData>(joinAction, null);
 
   return (
     <form action={action}>
       <input type="hidden" name="inviteToken" value={inviteToken} />
       <label>
-        Tu nombre
+        {t.joinName}
         <input name="name" required autoComplete="given-name" />
       </label>
       <fieldset>
-        <legend>Tu lista de deseos (hasta 3)</legend>
-        <input name="wish" placeholder="Un libro de cocina" required aria-label="Deseo 1" />
-        <input name="wish" placeholder="Algo para el mate" aria-label="Deseo 2" />
-        <input name="wish" placeholder="Una planta" aria-label="Deseo 3" />
+        <legend>{t.joinWishlist}</legend>
+        <input name="wish" placeholder={t.joinWish1} required aria-label={fill(t.joinWishLabel, { n: 1 })} />
+        <input name="wish" placeholder={t.joinWish2} aria-label={fill(t.joinWishLabel, { n: 2 })} />
+        <input name="wish" placeholder={t.joinWish3} aria-label={fill(t.joinWishLabel, { n: 3 })} />
       </fieldset>
       <label>
-        Cosas que no me gustan
-        <input name="dislikes" placeholder="Tazas, perfumes..." />
+        {t.joinDislikes}
+        <input name="dislikes" placeholder={t.joinDislikesPlaceholder} />
       </label>
       {state && <p className="error">{state.error}</p>}
       <button type="submit" disabled={pending}>
-        {pending ? "Sumándote..." : "Sumarme"}
+        {pending ? t.joinPending : t.joinSubmit}
       </button>
     </form>
   );

@@ -49,7 +49,7 @@ describe("join, draw, reveal", () => {
     const { inviteToken } = await newGroup();
     await join(inviteToken, "Ana");
     const res = await joinGroup(inviteToken, { name: " ana ", wishlist: ["x"], dislikes: "" });
-    expect("error" in res && res.error).toMatch("Ya hay alguien");
+    expect("error" in res && res.error).toBe("errDuplicate");
   });
 
   it("requires a name and at least one wish", async () => {
@@ -62,7 +62,7 @@ describe("join, draw, reveal", () => {
     const { inviteToken, adminToken } = await newGroup();
     await join(inviteToken, "Ana");
     await join(inviteToken, "Beto");
-    expect((await runDraw(adminToken))?.error).toMatch("al menos 3");
+    expect((await runDraw(adminToken))?.error).toBe("errTooFew");
     expect((await getOrganizerView(adminToken))?.drawn).toBe(false);
   });
 
@@ -74,9 +74,9 @@ describe("join, draw, reveal", () => {
 
     expect((await getInvite(inviteToken))?.drawn_at).toBeTruthy();
     const late = await joinGroup(inviteToken, { name: "Dani", wishlist: ["x"], dislikes: "" });
-    expect("error" in late && late.error).toMatch("sorteo ya se hizo");
+    expect("error" in late && late.error).toBe("errJoinClosed");
 
-    expect((await runDraw(adminToken))?.error).toMatch("ya se hizo");
+    expect((await runDraw(adminToken))?.error).toBe("errAlreadyDrawn");
     expect(await Promise.all(tokens.map(getParticipant))).toEqual(before);
   });
 });
