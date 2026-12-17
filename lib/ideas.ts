@@ -31,7 +31,7 @@ export async function getGiftIdeas(token: string): Promise<GiftIdea[] | undefine
   if (row.gift_ideas) return row.gift_ideas;
 
   const { output } = await generateText({
-    model: "anthropic/claude-haiku-5.5",
+    model: "openai/gpt-oss-120b",
     output: Output.object({ schema }),
     prompt: `Sos un amigo argentino con mucha onda ayudando en un amigo invisible de trabajo.
 Proponé exactamente 5 ideas de regalo concretas que cuesten como máximo ${Number(row.budget_amount)} ${row.currency}.
