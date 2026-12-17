@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import type { GiftIdea } from "@/lib/ideas";
+import { ideasAction } from "./actions";
 
 const COLORS = ["#c8102e", "#f2c14e", "#f6ecd9", "#2e8b57"];
 
@@ -30,7 +32,60 @@ function Confetti() {
   );
 }
 
-export default function Reveal({ receiver, wishlist, budget }: { receiver: string; wishlist: string[]; budget: string }) {
+function Ideas({ token, cached }: { token: string; cached: GiftIdea[] | null }) {
+  const [ideas, setIdeas] = useState(cached);
+  const [error, setError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  if (ideas) {
+    return (
+      <>
+        <h3>Ideas de regalo</h3>
+        <ol className="ideas">
+          {ideas.map((it, i) => (
+            <li key={i}>
+              <strong>{it.idea}</strong>
+              <span>{it.line}</span>
+            </li>
+          ))}
+        </ol>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        disabled={pending}
+        onClick={() =>
+          startTransition(async () => {
+            const res = await ideasAction(token);
+            if ("ideas" in res) setIdeas(res.ideas);
+            else setError(res.error);
+          })
+        }
+      >
+        {pending ? "Pensando ideas…" : "✨ Ideas de regalo con IA"}
+      </button>
+      {error && <p className="error">{error}</p>}
+    </>
+  );
+}
+
+export default function Reveal({
+  token,
+  receiver,
+  wishlist,
+  budget,
+  ideas,
+}: {
+  token: string;
+  receiver: string;
+  wishlist: string[];
+  budget: string;
+  ideas: GiftIdea[] | null;
+}) {
   const [open, setOpen] = useState(false);
 
   if (!open) {
@@ -56,6 +111,7 @@ export default function Reveal({ receiver, wishlist, budget }: { receiver: strin
       <p>
         Presupuesto: <strong>{budget}</strong>
       </p>
+      <Ideas token={token} cached={ideas} />
     </section>
   );
 }

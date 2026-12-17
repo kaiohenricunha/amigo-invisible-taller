@@ -26,3 +26,5 @@ legend { margin-bottom: 6px; }
 @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: 0.8; } }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.ideas { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.ideas li span { display: block; font-style: italic; opacity: 0.85; }

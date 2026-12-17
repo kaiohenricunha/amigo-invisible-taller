@@ -29,3 +29,5 @@ CREATE TABLE IF NOT EXISTS matches (
 );
 
 ALTER TABLE groups ADD COLUMN IF NOT EXISTS organizer_name text NOT NULL DEFAULT '';
+
+ALTER TABLE participants ADD COLUMN IF NOT EXISTS gift_ideas jsonb;

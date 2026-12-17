@@ -18,7 +18,13 @@ export default async function YoPage({ params }: { params: Promise<{ token: stri
       <h1>¡Hola, {me.name}!</h1>
       <p>Estás en {me.group_name}.</p>
       {me.receiver_name ? (
-        <Reveal receiver={me.receiver_name} wishlist={me.receiver_wishlist!.split("\n")} budget={budget} />
+        <Reveal
+          token={token}
+          receiver={me.receiver_name}
+          wishlist={me.receiver_wishlist!.split("\n")}
+          budget={budget}
+          ideas={me.gift_ideas}
+        />
       ) : (
         <p>
           Cuando el organizador haga el sorteo, acá vas a ver a quién le regalás. Guardá este link (también queda

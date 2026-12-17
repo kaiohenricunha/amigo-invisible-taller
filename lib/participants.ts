@@ -1,6 +1,7 @@
 import { query } from "./db";
 import { derangement } from "./draw";
 import { newToken } from "./groups";
+import type { GiftIdea } from "./ideas";
 
 export const MIN_PARTICIPANTS = 3;
 
@@ -53,8 +54,9 @@ export async function getParticipant(token: string) {
     drawn_at: string | null;
     receiver_name: string | null;
     receiver_wishlist: string | null;
+    gift_ideas: GiftIdea[] | null;
   }>(
-    `SELECT p.name, g.name AS group_name, g.budget_amount, g.currency, g.invite_token, g.drawn_at,
+    `SELECT p.name, p.gift_ideas, g.name AS group_name, g.budget_amount, g.currency, g.invite_token, g.drawn_at,
             r.name AS receiver_name, r.wishlist AS receiver_wishlist
      FROM participants p
      JOIN groups g ON g.id = p.group_id
